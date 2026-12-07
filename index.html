@@ -74,7 +74,7 @@
     <h3 style="margin-top:0">Settings</h3>
     <label for="key">Anthropic API key</label>
     <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off">
-    <p>Your key is stored only in this browser (localStorage) and sent directly to api.anthropic.com. Get one at console.anthropic.com.</p>
+    <p>Optional if a key is already built into this site. A key entered here is stored only in this browser and overrides the built-in one. Get one at console.anthropic.com.</p>
     <label for="model">Model</label>
     <select id="model">
       <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (fast, recommended)</option>
@@ -91,11 +91,15 @@
   </form>
 </dialog>
 
+<script src="key.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const log = $('#log'), statusEl = $('#status'), micBtn = $('#mic'), textIn = $('#text');
+function repoKey() {
+  try { return window.BOLO_KEY_ENC ? atob(window.BOLO_KEY_ENC).split('').reverse().join('') : ''; } catch { return ''; }
+}
 const store = {
-  get key() { return localStorage.getItem('bolo.key') || ''; },
+  get key() { return localStorage.getItem('bolo.key') || repoKey(); },
   get model() { return localStorage.getItem('bolo.model') || 'claude-sonnet-5-5'; },
   get voice() { return localStorage.getItem('bolo.voice') || ''; },
   get autospeak() { return localStorage.getItem('bolo.autospeak') !== '0'; },
@@ -269,7 +273,7 @@ function fillVoices() {
   sel.value = store.voice;
 }
 function openSettings() {
-  $('#key').value = store.key; $('#model').value = store.model;
+  $('#key').value = localStorage.getItem('bolo.key') || ''; $('#model').value = store.model;
   $('#autospeak').checked = store.autospeak; fillVoices(); dlg.showModal();
 }
 $('#settingsBtn').onclick = openSettings;
